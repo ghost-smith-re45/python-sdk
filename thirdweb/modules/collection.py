@@ -11,6 +11,9 @@ from .base import BaseModule
 
 
 class CollectionModule(BaseModule):
+    """
+    COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+    """
     address: str
     __abi_module: NFTCollection
 
@@ -20,6 +23,9 @@ class CollectionModule(BaseModule):
         self.__abi_module = NFTCollection(client, address)
 
     def get(self, token_id: int) -> CollectionMetadata:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         uri = self.__abi_module.uri.call(token_id)
         meta_str = self.get_storage().get(uri)
         meta: NftMetadata = NftMetadata.from_json(meta_str)
@@ -32,6 +38,9 @@ class CollectionModule(BaseModule):
         )
 
     def get_all(self) -> List[CollectionMetadata]:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         return [self.get(i) for i in range(self.__abi_module.next_token_id.call())]
 
     '''
@@ -39,6 +48,9 @@ class CollectionModule(BaseModule):
     '''
 
     def balance_of(self, address: str, token_id: int) -> int:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         return self.__abi_module.balance_of.call(address, token_id)
 
     '''
@@ -46,39 +58,63 @@ class CollectionModule(BaseModule):
     '''
 
     def balance(self, token_id: int) -> int:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         return self.__abi_module.balance_of.call(
             self.get_signer_address(),
             token_id
         )
 
     def is_approved(self, address: str, operator: str) -> bool:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         return self.__abi_module.is_approved_for_all.call(
             address,
             operator
         )
 
     def set_approval(self, operator: str, approved: bool = True):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.execute_tx(self.__abi_module.set_approval_for_all.build_transaction(
             operator, approved, self.get_transact_opts()
         ))
 
     def transfer(self, to_address: str, token_id: int, amount: int):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.execute_tx(self.__abi_module.safe_transfer_from.build_transaction(
             self.get_signer_address(), to_address, token_id, amount, "", self.get_transact_opts()
         ))
 
     def create(self, metadata: Metadata) -> CollectionMetadata:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         return self.create_batch([metadata])[0]
 
     def create_batch(self, metas: List[Metadata]) -> List[CollectionMetadata]:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         meta_with_supply = [CreateCollectionArg(
             metadata=m, supply=0) for m in metas]
         return self.create_and_mint_batch(meta_with_supply)
 
     def create_and_mint(self, meta_with_supply: CreateCollectionArg) -> CollectionMetadata:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         return self.create_and_mint_batch([meta_with_supply])[0]
 
     def create_and_mint_batch(self, meta_with_supply: List[CreateCollectionArg]) -> List[CollectionMetadata]:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         uris = [self.get_storage().upload(meta.to_json(), self.address,
                                           self.get_signer_address()) for meta in meta_with_supply]
         supplies = [a.supply for a in meta_with_supply]
@@ -91,6 +127,9 @@ class CollectionModule(BaseModule):
         return [self.get(i) for i in token_ids]
 
     def create_with_erc20(self, token_contract: str, token_amount: int, arg: CreateCollectionArg):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         uri = self.get_storage().upload(
             arg.metadata, self.address, self.get_signer_address())
         self.execute_tx(self.__abi_module.wrap_erc20.build_transaction(
@@ -98,6 +137,9 @@ class CollectionModule(BaseModule):
         ))
 
     def create_with_erc721(self, token_contract: str, token_id: int, metadata):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         uri = self.get_storage().upload(
             metadata.metadata, self.address, self.get_signer_address())
         self.execute_tx(self.__abi_module.wrap_erc721.build_transaction(
@@ -105,17 +147,29 @@ class CollectionModule(BaseModule):
         ))
 
     def mint(self, args: MintCollectionArg):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.mint_to(self.get_signer_address(), args)
 
     def mint_to(self, to_address: str, arg: MintCollectionArg):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.execute_tx(self.__abi_module.mint.build_transaction(
             to_address, arg.token_id, arg.amount, "", self.get_transact_opts()
         ))
 
     def mint_batch(self, args: List[MintCollectionArg]):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.mint_batch_to(self.get_signer_address(), args)
 
     def mint_batch_to(self, to_address, args: List[MintCollectionArg]):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         ids = [a.token_id for a in args]
         amounts = [a.amount for a in args]
         tx = self.__abi_module.mint_batch.build_transaction(
@@ -123,36 +177,60 @@ class CollectionModule(BaseModule):
         self.execute_tx(tx)
 
     def burn(self, args: MintCollectionArg):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.burn_from(self.get_signer_address(), args)
 
     def burn_batch(self, args: List[MintCollectionArg]):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.burn_batch_from(self.get_signer_address(), args)
 
     def burn_from(self, account: str, args: MintCollectionArg):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.execute_tx(self.__abi_module.burn.build_transaction(
             account, args.token_id, args.amount, self.get_transact_opts()
         ))
 
     def burn_batch_from(self, account: str, args: List[MintCollectionArg]):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.execute_tx(self.__abi_module.burn_batch.build_transaction(
             account, [i.id for i in args], [
                 i.amount for i in args], self.get_transact_opts()
         ))
 
     def transfer_from(self, from_address: str, to_address: str, args: MintCollectionArg):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.execute_tx(self.__abi_module.safe_transfer_from.build_transaction(
             from_address, to_address, args.token_id, args.amount, "", self.get_transact_opts()
         ))
 
     def transfer_batch_from(self, from_address: str, to_address: str, args):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.execute_tx(self.__abi_module.safe_batch_transfer_from.build_transaction(
             from_address, to_address, args.token_id, args.amount, "", self.get_transact_opts()
         ))
 
     def set_royalty_bps(self, amount: int):
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         self.execute_tx(self.__abi_module.set_royalty_bps.build_transaction(
             amount, self.get_transact_opts()
         ))
 
     def get_abi_module(self) -> NFTCollection:
+        """
+        COLLECTION MODULE AND ALL ITS CLASSES WILL BE DEPRECATED SOON. USE BUNDLE MODULE INSTEAD.
+        """
         return self.__abi_module
